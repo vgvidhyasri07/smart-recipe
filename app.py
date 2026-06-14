@@ -14,6 +14,8 @@ Routes:
 """
 
 import os
+from dotenv import load_dotenv
+load_dotenv()
 import json
 import hashlib
 from datetime import datetime, timezone, timedelta
@@ -325,8 +327,10 @@ def create_app():
         # Only add ingredients that don't already exist in the database
         existing_ingredients = {i.name for i in Ingredient.query.with_entities(Ingredient.name).all()}
         new_items = []
+        seen = set()
         for name, category in massive_ingredients:
-            if name not in existing_ingredients:
+            if name not in existing_ingredients and name not in seen:
+                seen.add(name)
                 new_items.append(Ingredient(name=name, category=category))
         
         if new_items:
